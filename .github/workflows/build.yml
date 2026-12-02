@@ -1,3 +1,4 @@
+
 name: Build banana mod
 on:
   workflow_dispatch:
@@ -27,16 +28,16 @@ jobs:
 
           import net.minecraft.client.Minecraft;
           import net.minecraftforge.client.event.RenderGuiEvent;
+          import net.minecraftforge.common.MinecraftForge;
           import net.minecraftforge.fml.common.Mod;
-          import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
           @Mod(BananaVisuals.MOD_ID)
           public class BananaVisuals {
               public static final String MOD_ID = "bananavisuals";
 
-              public BananaVisuals(FMLJavaModLoadingContext context) {
+              public BananaVisuals() {
                   Modules.load();
-                  RenderGuiEvent.Post.BUS.addListener(BananaVisuals::onRenderGui);
+                  MinecraftForge.EVENT_BUS.addListener(BananaVisuals::onRenderGui);
               }
 
               private static void onRenderGui(RenderGuiEvent.Post event) {
@@ -99,7 +100,8 @@ jobs:
 
               public static final Mod WATERMARK = new Mod("Watermark", true);
               public static final Mod INFO = new Mod("Info bar", true);
-              public static final Mod POTIONS = new Mod("Potion HUD", true);
+
+public static final Mod POTIONS = new Mod("Potion HUD", true);
               public static final Mod COORDS = new Mod("Coordinates", true);
               public static final Mod SPEED = new Mod("Speed", true);
               public static final Mod KEYSTROKES = new Mod("Keystrokes", true);
@@ -186,7 +188,8 @@ jobs:
                   px = (this.width - pw) / 2;
                   py = (this.height - ph) / 2;
                   int x0 = px + 12;
-                  int y0 = py + 38;
+
+int y0 = py + 38;
                   for (int i = 0; i < total; i++) {
                       final Modules.Mod m = Modules.ALL.get(i);
                       int cx = x0 + (i % COLS) * (BW + GAP);
@@ -266,7 +269,8 @@ jobs:
 
               public static void render(GuiGraphics g) {
                   Minecraft mc = Minecraft.getInstance();
-                  if (mc.player == null) {
+
+if (mc.player == null) {
                       appliedNv = false;
                       return;
                   }
@@ -348,7 +352,7 @@ jobs:
                   return 0xFF000000 | (r << 16) | (gr << 8) | bl;
               }
 
-              private static int watermark(GuiGraphics g, Font f, int x, int y) {
+private static int watermark(GuiGraphics g, Font f, int x, int y) {
                   String a = "Banana";
                   String b = " Visuals";
                   box(g, x, y, f.width(a + b) + 10, 15);
@@ -429,92 +433,8 @@ jobs:
                   g.drawString(f, label, x + (w - tw) / 2, y + (h - 8) / 2, down ? DARK : WHITE, !down);
               }
 
-              private static void keystrokes(GuiGraphics g, Minecraft mc, Font f, int x, int y) {
+private static void keystrokes(GuiGraphics g, Minecraft mc, Font f, int x, int y) {
                   key(g, f, "W", mc.options.keyUp.isDown(), x + 20, y, 18, 18);
                   key(g, f, "A", mc.options.keyLeft.isDown(), x, y + 20, 18, 18);
                   key(g, f, "S", mc.options.keyDown.isDown(), x + 20, y + 20, 18, 18);
-                  key(g, f, "D", mc.options.keyRight.isDown(), x + 40, y + 20, 18, 18);
-                  key(g, f, "SPACE", mc.options.keyJump.isDown(), x, y + 40, 58, 12);
-                  String l = Modules.CPS.enabled ? "L " + leftClicks.size() : "L";
-                  String r = Modules.CPS.enabled ? "R " + rightClicks.size() : "R";
-                  key(g, f, l, mc.options.keyAttack.isDown(), x, y + 54, 29, 14);
-                  key(g, f, r, mc.options.keyUse.isDown(), x + 29, y + 54, 29, 14);
-              }
-
-              private static void cpsOnly(GuiGraphics g, Font f, int x, int y) {
-                  String s = "CPS  " + leftClicks.size() + " | " + rightClicks.size();
-                  box(g, x, y, f.width(s) + 10, 15);
-                  text(g, f, s, x + 5, y + 4, GRAY);
-              }
-
-              private static void armor(GuiGraphics g, Minecraft mc, int x, int y) {
-                  EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
-                          EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
-                  for (EquipmentSlot slot : slots) {
-                      ItemStack s = mc.player.getItemBySlot(slot);
-                      g.fill(x - 1, y - 1, x + 17, y + 17, PANEL);
-                      g.fill(x - 1, y - 1, x + 17, y, YELLOW);
-                      if (!s.isEmpty()) {
-                          g.renderItem(s, x, y);
-                          g.renderItemDecorations(mc.font, s, x, y);
-                      }
-                      y += 19;
-                  }
-              }
-
-              private static void target(GuiGraphics g, Minecraft mc, Font f, int x, int y) {
-                  Entity e = mc.crosshairPickEntity;
-                  if (!(e instanceof LivingEntity le)) return;
-                  String name = le.getName().getString();
-                  float hp = le.getHealth();
-                  float max = Math.max(1.0f, le.getMaxHealth());
-                  String line = name + "  " + String.format(Locale.ROOT, "%.1f", hp);
-                  int w = Math.max(90, f.width(line) + 12);
-                  box(g, x, y, w, 26);
-                  text(g, f, line, x + 5, y + 4, WHITE);
-                  g.fill(x + 5, y + 16, x + w - 5, y + 20, 0xFF000000);
-                  float ratio = Math.min(1.0f, hp / max);
-                  g.fill(x + 5, y + 16, x + 5 + (int) ((w - 10) * ratio), y + 20, ratio > 0.5f ? YELLOW : ORANGE);
-              }
-
-              private static void arrayList(GuiGraphics g, Font f, int right, int y) {
-                  List<Modules.Mod> on = new ArrayList<>();
-                  for (Modules.Mod m : Modules.ALL) if (m.enabled) on.add(m);
-                  on.sort((a, b) -> f.width(b.name) - f.width(a.name));
-                  for (Modules.Mod m : on) {
-                      int tw = f.width(m.name);
-                      g.fill(right - tw - 8, y, right, y + 12, PANEL);
-                      g.fill(right - 2, y, right, y + 12, YELLOW);
-                      text(g, f, m.name, right - tw - 5, y + 2, YELLOW);
-                      y += 13;
-                  }
-              }
-          }
-          EOF
-          cat > /tmp/mods.toml <<'EOF'
-          modLoader="javafml"
-          loaderVersion="[61,)"
-          license="MIT"
-
-          [[mods]]
-          modId="bananavisuals"
-          version="1.0"
-          displayName="Banana Visuals"
-          displayTest="IGNORE_SERVER_VERSION"
-          description='Client-side visuals and HUD. Press Alt to open the menu.'
-          EOF
-          FOUND=$(find src -name mods.toml)
-          if [ -z "$FOUND" ]; then FOUND=src/main/resources/META-INF/mods.toml; fi
-          for f in $FOUND; do cp /tmp/mods.toml "$f"; done
-          echo '{"pack":{"description":"Banana Visuals","pack_format":75}}' > src/main/resources/pack.mcmeta
-      - name: Build
-        run: |
-          cd "$PROJECT_DIR"
-          ./gradlew build --no-daemon
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
-          rm -f "$GITHUB_WORKSPACE"/out/*-sources.jar "$GITHUB_WORKSPACE"/out/*-slim.jar || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: banana-mod-jar
-          path: out/*.jar
+                  key(g, f, "D", mc.opti
