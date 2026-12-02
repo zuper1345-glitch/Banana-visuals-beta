@@ -2,6 +2,8 @@ name: Build banana mod
 on:
   workflow_dispatch:
   push:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -424,4 +426,4 @@ jobs:
                   text(g, f, s, x + 5, y + 4, GRAY);
               }
 
-              private static void armor(GuiGraphics g, Minecraft mc, int x, int 
+              private static void armor(GuiGraphi
